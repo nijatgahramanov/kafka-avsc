@@ -1,0 +1,65 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: kafka-demo-service
+
+  kafka:
+    bootstrap-servers: localhost:9092
+
+    properties:
+      schema.registry.url: http://localhost:8081
+      auto.register.schemas: true
+      use.latest.version: false
+      specific.avro.reader: true
+
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: io.confluent.kafka.serializers.KafkaAvroSerializer
+      acks: all
+      retries: 3
+      properties:
+        linger.ms: 1
+        batch.size: 16384
+        compression.type: gzip
+        max.in.flight.requests.per.connection: 5
+        enable.idempotence: true
+        schema.registry.url: http://localhost:8081
+
+    consumer:
+      group-id: kafka-demo-group
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: io.confluent.kafka.serializers.KafkaAvroDeserializer
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      properties:
+        specific.avro.reader: true
+        schema.registry.url: http://localhost:8081
+        max.poll.records: 100
+        max.poll.interval.ms: 300000
+        session.timeout.ms: 30000
+        heartbeat.interval.ms: 10000
+
+    listener:
+      ack-mode: manual
+      concurrency: 3
+      poll-timeout: 3000
+
+kafka:
+  topics:
+    payment-events: payment-events-topic
+    notification-events: notification-events-topic
+
+  consumer:
+    max-poll-records: 100
+
+  producer:
+    request-timeout-ms: 5000
+
+logging:
+  level:
+    root: INFO
+    az.bankrespublika: DEBUG
+    org.springframework.kafka: INFO
+    org.apache.kafka: WARN

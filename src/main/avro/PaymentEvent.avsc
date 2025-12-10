@@ -1,0 +1,65 @@
+{
+  "type": "record",
+  "name": "PaymentEventAvro",
+  "namespace": "com.goldenpay.kafkaexample.avro",
+  "doc": "Payment event schema for Kafka messaging with strict contract enforcement",
+  "fields": [
+    {
+      "name": "paymentId",
+      "type": "string",
+      "doc": "Unique payment identifier"
+    },
+    {
+      "name": "accountNumber",
+      "type": "string",
+      "doc": "Account number in IBAN format"
+    },
+    {
+      "name": "amount",
+      "type": {
+        "type": "bytes",
+        "logicalType": "decimal",
+        "precision": 19,
+        "scale": 2
+      },
+      "doc": "Payment amount with 2 decimal precision"
+    },
+    {
+      "name": "currency",
+      "type": "string",
+      "doc": "Currency code (e.g., AZN, USD, EUR)"
+    },
+    {
+      "name": "status",
+      "type": {
+        "type": "enum",
+        "name": "PaymentStatus",
+        "symbols": ["PENDING", "PROCESSING", "COMPLETED", "FAILED", "CANCELLED"]
+      },
+      "doc": "Payment status"
+    },
+    {
+      "name": "description",
+      "type": ["null", "string"],
+      "default": null,
+      "doc": "Optional payment description"
+    },
+    {
+      "name": "timestamp",
+      "type": {
+        "type": "long",
+        "logicalType": "timestamp-millis"
+      },
+      "doc": "Event timestamp in milliseconds"
+    },
+    {
+      "name": "transactionType",
+      "type": {
+        "type": "enum",
+        "name": "TransactionType",
+        "symbols": ["PAYMENT", "TRANSFER", "WITHDRAWAL", "DEPOSIT"]
+      },
+      "doc": "Type of transaction"
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "type": "record",
+  "name": "NotificationEventAvro",
+  "namespace": "com.goldenpay.kafkaexample.avro",
+  "doc": "Notification event schema for Kafka messaging with strict contract enforcement",
+  "fields": [
+    {
+      "name": "notificationId",
+      "type": "string",
+      "doc": "Unique notification identifier"
+    },
+    {
+      "name": "recipientId",
+      "type": "string",
+      "doc": "Recipient user/account identifier"
+    },
+    {
+      "name": "message",
+      "type": "string",
+      "doc": "Notification message content"
+    },
+    {
+      "name": "notificationType",
+      "type": {
+        "type": "enum",
+        "name": "NotificationType",
+        "symbols": ["SMS", "EMAIL", "PUSH", "IN_APP"]
+      },
+      "doc": "Type of notification channel"
+    },
+    {
+      "name": "priority",
+      "type": {
+        "type": "enum",
+        "name": "NotificationPriority",
+        "symbols": ["LOW", "MEDIUM", "HIGH", "CRITICAL"]
+      },
+      "doc": "Notification priority level"
+    },
+    {
+      "name": "createdAt",
+      "type": {
+        "type": "long",
+        "logicalType": "timestamp-millis"
+      },
+      "doc": "Notification creation timestamp in milliseconds"
+    },
+    {
+      "name": "sent",
+      "type": "boolean",
+      "default": false,
+      "doc": "Whether notification was successfully sent"
+    }
+  ]
+}

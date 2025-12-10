@@ -1,0 +1,104 @@
+plugins {
+    id 'org.springframework.boot' version '3.2.0'
+    id 'io.spring.dependency-management' version '1.1.5'
+    id 'java'
+    id 'com.github.davidmc24.gradle.plugin.avro' version '1.9.1'
+}
+
+group = 'com.goldenpay'
+version = '1.0.0'
+description = 'kafka-example'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+}
+
+repositories {
+    mavenCentral()
+    maven {
+        url 'https://packages.confluent.io/maven/'
+    }
+}
+
+ext {
+    avroVersion = '1.11.3'
+    confluentVersion = '7.5.0'
+}
+
+dependencies {
+    // Spring Boot Starter Web
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+
+    // Spring Kafka
+    implementation 'org.springframework.kafka:spring-kafka'
+
+    // Apache Avro
+    implementation "org.apache.avro:avro:${avroVersion}"
+
+    // Kafka Avro Serializer (Confluent)
+    implementation "io.confluent:kafka-avro-serializer:${confluentVersion}"
+
+    // Confluent Schema Registry Client
+    implementation "io.confluent:kafka-schema-registry-client:${confluentVersion}"
+
+    // Lombok
+    compileOnly 'org.projectlombok:lombok'
+    annotationProcessor 'org.projectlombok:lombok'
+
+    // Jackson Databind
+    implementation 'com.fasterxml.jackson.core:jackson-databind'
+
+    // Tests
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+
+    // Kafka Test
+    testImplementation 'org.springframework.kafka:spring-kafka-test'
+}
+
+// Avro code generation konfiqurasiyası
+avro {
+    // Avro schema fayllarının yeri
+    setStringType('String')
+    setCreateSetters(true)
+    setEnableDecimalLogicalType(true)
+    setFieldVisibility('PRIVATE')
+
+    // Output directory
+    outputCharacterEncoding = 'UTF-8'
+}
+
+// Avro schema-lardan generate edilmiş Java class-ları
+sourceSets {
+    main {
+        java {
+            srcDir 'build/generated-main-avro-java'
+        }
+    }
+}
+
+// Avro schema faylları üçün resource directory
+tasks.register('copyAvroSchemas', Copy) {
+    from 'src/main/resources/avro'
+    into 'src/main/avro'
+    include '**/*.avsc'
+}
+
+// Build öncə Avro schema-ları kopyala
+tasks.named('generateAvroJava') {
+    dependsOn 'copyAvroSchemas'
+    source = file('src/main/avro')
+}
+
+// compileJava Avro generation-dan sonra işləsin
+tasks.named('compileJava') {
+    dependsOn 'generateAvroJava'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
+
+// Clean task-a Avro generated sources-u əlavə et
+tasks.named('clean') {
+    delete 'src/main/avro'
+}
